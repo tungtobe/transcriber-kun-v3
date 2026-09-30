@@ -1,6 +1,7 @@
 <script lang="ts">
   import { commands, type AdCreativeView, type AdsLocale } from '../lib/bindings';
   import { i18n } from '../i18n/index.svelte';
+  import { AlertTriangleIcon, CircleHelpIcon } from './icons';
 
   let { eligible }: { eligible: boolean } = $props();
 
@@ -121,17 +122,29 @@
 
 {#if loading}
   <section class="ad-slot ad-loading" aria-label={i18n.t('ads.slot.label')} role="status">
-    <span class="loading-label">{i18n.t('ads.ui.loading')}</span>
+    <div class="ad-header">
+      <span class="loading-label">{i18n.t('ads.ui.loading')}</span>
+      <span class="loading-controls" aria-hidden="true">
+        <span></span><span></span>
+      </span>
+    </div>
     <span class="loading-block image-placeholder" aria-hidden="true"></span>
     <span class="loading-line" aria-hidden="true"></span>
     <span class="loading-line short" aria-hidden="true"></span>
-    <span class="loading-controls" aria-hidden="true">
-      <span></span><span></span>
-    </span>
   </section>
 {:else if ad}
   <section class="ad-slot" aria-label={i18n.t('ads.slot.label')} bind:this={slotElement}>
-    <span class="sponsored-label">{ad.sponsoredLabel}</span>
+    <div class="ad-header">
+      <span class="sponsored-label">{ad.sponsoredLabel}</span>
+      <div class="ad-controls" role="group" aria-label={i18n.t('ads.ui.controls')}>
+        <button type="button" title={i18n.t('ads.ui.why')} aria-label={i18n.t('ads.ui.why')} aria-expanded={whyOpen} aria-controls="ad-why-details" onclick={() => (whyOpen = !whyOpen)}>
+          <CircleHelpIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+        <button type="button" title={i18n.t('ads.ui.report')} aria-label={i18n.t('ads.ui.report')} onclick={() => void runAction('report')}>
+          <AlertTriangleIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
 
     {#if ad.imageDataUrl}
       <button
@@ -162,15 +175,6 @@
         </span>
       </div>
     {/if}
-
-    <div class="ad-controls" role="group" aria-label={i18n.t('ads.ui.controls')}>
-      <button type="button" aria-label={i18n.t('ads.ui.why')} aria-expanded={whyOpen} aria-controls="ad-why-details" onclick={() => (whyOpen = !whyOpen)}>
-        {i18n.t('ads.ui.why')}
-      </button>
-      <button type="button" aria-label={i18n.t('ads.ui.report')} onclick={() => void runAction('report')}>
-        {i18n.t('ads.ui.report')}
-      </button>
-    </div>
 
     <p class="why-details" id="ad-why-details" hidden={!whyOpen}>{ad.whyThisAd}</p>
     <p class="sr-only" role="status" aria-live="polite">{actionStatus}</p>
@@ -209,6 +213,13 @@
     padding: 2px var(--space-2);
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-sm);
+  }
+
+  .ad-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 
   .creative-button {
@@ -278,22 +289,25 @@
 
   .ad-controls {
     display: flex;
-    flex-wrap: wrap;
     gap: var(--space-1);
-    margin-top: auto;
   }
 
   .ad-controls button {
-    min-height: 30px;
-    padding: 4px var(--space-2);
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: var(--color-surface);
     color: var(--color-text-secondary);
     cursor: pointer;
-    font: inherit;
-    font-size: var(--text-badge-size);
-    line-height: 1.2;
+  }
+
+  .ad-controls button:hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
   }
 
   .creative-button:focus-visible,
@@ -343,11 +357,10 @@
   .loading-controls {
     display: flex;
     gap: var(--space-1);
-    margin-top: auto;
   }
 
   .loading-controls span {
-    width: 78px;
+    width: 30px;
     height: 30px;
     border: 1px solid var(--color-border);
   }

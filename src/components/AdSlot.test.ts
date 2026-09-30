@@ -123,8 +123,12 @@ describe('AdSlot', () => {
     expect(document.querySelector('.image-frame')?.getAttribute('style')).toContain('300 / 100');
     expect(screen.getByText(creative.whyThisAd).hasAttribute('hidden')).toBe(true);
     expect(screen.queryByRole('button', { name: /Mở Tập trung vào cuộc trò chuyện từ Transcriber Kun/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Báo cáo quảng cáo' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Vì sao tôi thấy quảng cáo này?' })).toBeTruthy();
+    for (const label of ['Báo cáo quảng cáo', 'Vì sao tôi thấy quảng cáo này?']) {
+      const button = screen.getByRole('button', { name: label });
+      expect(button.getAttribute('title')).toBe(label);
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(button.textContent?.trim()).toBe('');
+    }
   });
 
   it('routes click and report through typed IPC and exposes the localized explanation', async () => {

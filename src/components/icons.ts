@@ -7,6 +7,7 @@ export { default as MoonIcon } from '@lucide/svelte/icons/moon';
 export { default as SunIcon } from '@lucide/svelte/icons/sun';
 export { default as RadioIcon } from '@lucide/svelte/icons/radio';
 export { default as InfoIcon } from '@lucide/svelte/icons/info';
+export { default as CircleHelpIcon } from '@lucide/svelte/icons/circle-help';
 export { default as AlertTriangleIcon } from '@lucide/svelte/icons/alert-triangle';
 export { default as SparklesIcon } from '@lucide/svelte/icons/sparkles';
 export { default as ChevronRightIcon } from '@lucide/svelte/icons/chevron-right';
