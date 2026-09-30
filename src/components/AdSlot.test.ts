@@ -147,7 +147,14 @@ describe('AdSlot', () => {
     expect(document.activeElement).toBe(whyButton);
     await fireEvent.click(whyButton);
     expect(whyButton.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText(creative.whyThisAd)).toBeTruthy();
+    const tooltip = screen.getByRole('tooltip');
+    expect(tooltip.textContent).toBe(creative.whyThisAd);
+    expect(tooltip.closest('.ad-header')).toBeTruthy();
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(tooltip.hasAttribute('hidden')).toBe(true);
+    await fireEvent.click(whyButton);
+    await fireEvent.pointerDown(document.body);
+    expect(tooltip.hasAttribute('hidden')).toBe(true);
   });
 
   it.each([

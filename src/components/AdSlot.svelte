@@ -10,6 +10,8 @@
   let whyOpen = $state(false);
   let actionStatus = $state('');
   let slotElement = $state<HTMLElement | null>(null);
+  let whyButtonElement = $state<HTMLButtonElement | null>(null);
+  let whyTooltipElement = $state<HTMLElement | null>(null);
 
   let requestSequence = 0;
   const acknowledgedTokens = new Set<string>();
@@ -118,7 +120,19 @@
       if (eligible && ad?.token === selected.token) actionStatus = i18n.t('ads.ui.actionError');
     }
   }
+
+  function closeTooltipOnOutsidePointer(event: PointerEvent): void {
+    if (!whyOpen || !(event.target instanceof Node)) return;
+    if (whyButtonElement?.contains(event.target) || whyTooltipElement?.contains(event.target)) return;
+    whyOpen = false;
+  }
+
+  function closeTooltipOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') whyOpen = false;
+  }
 </script>
+
+<svelte:window onpointerdown={closeTooltipOnOutsidePointer} onkeydown={closeTooltipOnEscape} />
 
 {#if loading}
   <section class="ad-slot ad-loading" aria-label={i18n.t('ads.slot.label')} role="status">
@@ -137,13 +151,14 @@
     <div class="ad-header">
       <span class="sponsored-label">{ad.sponsoredLabel}</span>
       <div class="ad-controls" role="group" aria-label={i18n.t('ads.ui.controls')}>
-        <button type="button" title={i18n.t('ads.ui.why')} aria-label={i18n.t('ads.ui.why')} aria-expanded={whyOpen} aria-controls="ad-why-details" onclick={() => (whyOpen = !whyOpen)}>
+        <button bind:this={whyButtonElement} type="button" title={i18n.t('ads.ui.why')} aria-label={i18n.t('ads.ui.why')} aria-expanded={whyOpen} aria-controls="ad-why-details" onclick={() => (whyOpen = !whyOpen)}>
           <CircleHelpIcon size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
         <button type="button" title={i18n.t('ads.ui.report')} aria-label={i18n.t('ads.ui.report')} onclick={() => void runAction('report')}>
           <AlertTriangleIcon size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
+      <p bind:this={whyTooltipElement} class="why-tooltip" id="ad-why-details" role="tooltip" hidden={!whyOpen}>{ad.whyThisAd}</p>
     </div>
 
     {#if ad.imageDataUrl}
@@ -176,7 +191,6 @@
       </div>
     {/if}
 
-    <p class="why-details" id="ad-why-details" hidden={!whyOpen}>{ad.whyThisAd}</p>
     <p class="sr-only" role="status" aria-live="polite">{actionStatus}</p>
   </section>
 {/if}
@@ -216,6 +230,7 @@
   }
 
   .ad-header {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -278,8 +293,7 @@
     overflow-wrap: anywhere;
   }
 
-  .creative-body,
-  .why-details {
+  .creative-body {
     margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--text-help-size);
@@ -316,10 +330,32 @@
     outline-offset: 2px;
   }
 
-  .why-details {
-    padding: var(--space-2);
+  .why-tooltip {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-md);
-    background: var(--color-surface-sunken);
+    background: var(--color-text);
+    color: var(--color-surface);
+    font-size: var(--text-help-size);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .why-tooltip::before {
+    position: absolute;
+    top: -5px;
+    right: 43px;
+    width: 10px;
+    height: 10px;
+    background: var(--color-text);
+    content: '';
+    transform: rotate(45deg);
   }
 
   .ad-loading {
