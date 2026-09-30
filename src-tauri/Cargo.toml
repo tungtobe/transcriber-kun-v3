@@ -1,5 +1,6 @@
 [package]
 name = "trans-kun"
+default-run = "trans-kun"
 version = "0.1.0"
 description = "trans-kun"
 edition = "2021"
